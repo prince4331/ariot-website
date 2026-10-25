@@ -43,8 +43,8 @@ export default async function HomePage() {
 
       {/* 1 — Hero */}
       <HeroShell>
-        <Section bg="base" spacing="default">
-          <Container className="grid grid-cols-1 gap-12 lg:grid-cols-[1fr_0.85fr] lg:items-center">
+        <Section bg="base" spacing="compact">
+          <Container className="grid max-w-[100rem] grid-cols-1 gap-12 lg:grid-cols-[1fr_0.85fr] lg:items-center">
             <div className="flex flex-col gap-8">
               <Badge variant="cyan">ARIOT Technologies · Bangladesh</Badge>
 
@@ -172,7 +172,7 @@ export default async function HomePage() {
       </HeroShell>
 
       {/* 3 — Who we are */}
-      <Section bg="base" spacing="default">
+      <Section bg="base" spacing="default" className="pt-4 md:pt-4 lg:pt-6">
         <Container>
           <div className="border-steel-800 grid grid-cols-1 gap-12 border-t pt-10 lg:grid-cols-[1fr_0.8fr] lg:gap-16 lg:pt-12">
             <div className="flex flex-col items-start gap-6">
