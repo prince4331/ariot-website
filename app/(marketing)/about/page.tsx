@@ -116,7 +116,7 @@ export default function AboutPage() {
       />
 
       <HeroShell>
-        <Section bg="base" spacing="loose">
+        <Section bg="base" spacing="default">
           <Container className="grid grid-cols-1 gap-8 lg:grid-cols-[1fr_0.8fr] lg:items-center">
             <div className="flex flex-col gap-6">
               <p className="font-mono text-[12px] font-medium tracking-[0.18em] text-cyan-400 uppercase">

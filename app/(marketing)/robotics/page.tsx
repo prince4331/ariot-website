@@ -45,7 +45,7 @@ export default async function RoboticsPage() {
 
       {/* Hero */}
       <HeroShell>
-        <Section bg="base" spacing="loose">
+        <Section bg="base" spacing="default">
           <Container className="grid grid-cols-1 gap-10 lg:grid-cols-[1fr_0.7fr] lg:items-center">
             <div className="flex flex-col gap-8">
               <Badge variant="cyan">Robotics · R&amp;D · Engineered in Bangladesh</Badge>
@@ -119,7 +119,7 @@ export default async function RoboticsPage() {
       </HeroShell>
 
       {/* Technology stack */}
-      <Section bg="base" spacing="default">
+      <Section bg="base" spacing="default" className="pt-4 md:pt-4 lg:pt-6">
         <Container className="flex flex-col gap-12">
           <SectionHeader
             eyebrow="Technology"

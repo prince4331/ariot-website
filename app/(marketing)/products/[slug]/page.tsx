@@ -83,7 +83,7 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
       />
 
       <HeroShell>
-        <Section bg="base" spacing="loose">
+        <Section bg="base" spacing="default">
           <Container className="flex flex-col gap-8">
             <Breadcrumb
               items={[
@@ -125,7 +125,8 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
                       {product.price}
                     </p>
                     <p className="text-steel-400 mt-2 text-sm">
-                      Assembled and supported from Bangladesh — lead time is confirmed with your quote.
+                      Assembled and supported from Bangladesh — lead time is confirmed with your
+                      quote.
                     </p>
                   </div>
                   <div className="flex flex-col gap-3 sm:flex-row">
@@ -159,7 +160,7 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
                 key={feature}
                 className="border-steel-700 bg-bg-elevated flex items-start gap-3 rounded-lg border p-4"
               >
-                <CheckCircle2 className="text-cyan-400 mt-0.5 h-4 w-4 shrink-0" aria-hidden />
+                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-cyan-400" aria-hidden />
                 <span className="text-steel-200 text-sm">{feature}</span>
               </li>
             ))}
