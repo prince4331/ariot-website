@@ -519,10 +519,25 @@ body {
 }
 
 .prose-ariot img {
+  display: block;
+  margin-inline: auto;
   border-radius: var(--radius-md);
   border: 1px solid var(--steel-800);
   max-width: 100%;
   height: auto;
+}
+
+.prose-ariot p:has(> img) {
+  margin-top: var(--space-6);
+  margin-bottom: var(--space-6);
+}
+
+.prose-ariot p:has(> img) + p:has(> em:only-child) {
+  margin-top: calc(var(--space-4) * -1);
+  margin-bottom: var(--space-6);
+  text-align: center;
+  font-size: 0.875rem;
+  color: var(--steel-400);
 }
 
 .prose-ariot table {

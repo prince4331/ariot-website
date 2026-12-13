@@ -3,6 +3,7 @@ import { prisma } from '@/server/db';
 import { requirePermission } from '@/server/auth/permissions';
 import { PERMISSIONS } from '@/server/auth/permission-catalog';
 import { createAuthorizedBlogWriter } from './authorized-blog-mutation';
+import { validateBlogCoverImage } from './blog-media-validation';
 import {
   estimateReadingTime,
   updateBlogPostRequestSchema,
@@ -29,7 +30,7 @@ import {
  *     (never the body).
  */
 
-type DbClient = Pick<PrismaClient, 'blogPost' | 'blogCategory' | 'auditLog'>;
+type DbClient = Pick<PrismaClient, 'blogPost' | 'blogCategory' | 'mediaAsset' | 'auditLog'>;
 
 export type UpdateBlogPostResult =
   | {
@@ -156,6 +157,12 @@ export async function executeUpdateBlogPost(
     };
   }
 
+  // 5b. Cover image (when set) must be a public, non-deleted IMAGE asset.
+  const coverCheck = await validateBlogCoverImage(db, data.coverImageId);
+  if (!coverCheck.ok) {
+    return coverCheck;
+  }
+
   // 6. Safe publication transition (server-derived date).
   const nextStatus = data.status;
   const nextPublishedAt = derivePublishedAt(current.status, nextStatus, current.publishedAt);
@@ -179,7 +186,7 @@ export async function executeUpdateBlogPost(
       previousSlug: current.slug,
     };
   }
-// 8. Apply the update.
+  // 8. Apply the update.
   const updated = await db.blogPost.update({
     where: { id: postId },
     data: {

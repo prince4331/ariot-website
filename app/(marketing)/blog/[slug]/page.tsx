@@ -166,6 +166,23 @@ function BlogDetailView({ post, related, tocItems, Icon }: BlogDetailViewProps) 
               </span>
             </div>
           </div>
+
+          {post.coverUrl && (
+            <figure className="mx-auto mt-10 max-w-4xl">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={post.coverUrl}
+                alt={post.coverAltText ?? post.title}
+                decoding="async"
+                className="border-steel-800 mx-auto block h-auto max-w-full rounded-xl border"
+              />
+              {post.coverCaption && (
+                <figcaption className="text-steel-400 mt-3 text-center text-sm italic">
+                  {post.coverCaption}
+                </figcaption>
+              )}
+            </figure>
+          )}
         </Container>
       </Section>
 

@@ -26,6 +26,8 @@ export default async function AdminBlogNewPage() {
       mode="create"
       categories={payload.categories}
       canWrite={payload.canWrite}
+      canReadMedia={payload.canReadMedia}
+      canUploadMedia={payload.canUploadMedia}
     />
   );
 }

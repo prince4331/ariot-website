@@ -13,11 +13,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   };
 }
 
-export default async function AdminBlogEditorPage({
-  params,
-}: {
-  params: Promise<{ id: string }>;
-}) {
+export default async function AdminBlogEditorPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
 
   let result;
@@ -37,6 +33,8 @@ export default async function AdminBlogEditorPage({
       post={result.post}
       categories={result.categories}
       canWrite={result.post.canEdit}
+      canReadMedia={result.post.canReadMedia}
+      canUploadMedia={result.post.canUploadMedia}
     />
   );
 }

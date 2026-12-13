@@ -3,10 +3,8 @@ import { prisma } from '@/server/db';
 import { requirePermission } from '@/server/auth/permissions';
 import { PERMISSIONS } from '@/server/auth/permission-catalog';
 import { createAuthorizedBlogWriter } from './authorized-blog-mutation';
-import {
-  createBlogPostRequestSchema,
-  estimateReadingTime,
-} from './blog-schema';
+import { validateBlogCoverImage } from './blog-media-validation';
+import { createBlogPostRequestSchema, estimateReadingTime } from './blog-schema';
 
 /**
  * BlogPost creation — L3 Minimal Marketing CMS.
@@ -22,10 +20,7 @@ import {
  *   - AuditLog: one BLOG_POST_CREATED row with a safe summary (no body dump).
  */
 
-type DbClient = Pick<
-  PrismaClient,
-  'blogPost' | 'blogCategory' | 'auditLog'
->;
+type DbClient = Pick<PrismaClient, 'blogPost' | 'blogCategory' | 'mediaAsset' | 'auditLog'>;
 
 export type CreateBlogPostResult =
   | { ok: true; id: string; slug: string; updatedAt: string }
@@ -86,6 +81,11 @@ export async function executeCreateBlogPost(
       message: 'Category is invalid.',
       fieldErrors: { categoryId: ['The selected category does not exist.'] },
     };
+  }
+
+  const coverCheck = await validateBlogCoverImage(db, data.coverImageId);
+  if (!coverCheck.ok) {
+    return coverCheck;
   }
 
   const readingTimeMinutes = data.readingTimeMinutes ?? estimateReadingTime(data.body);

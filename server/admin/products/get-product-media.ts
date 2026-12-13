@@ -195,6 +195,7 @@ export async function getProductMedia(productId: string): Promise<AdminProductMe
 
 export interface MediaLibraryQuery {
   kind?: 'IMAGE' | 'VIDEO';
+  publicOnly?: boolean;
   search?: string;
   cursor?: string;
   limit?: number;
@@ -213,6 +214,10 @@ export async function searchMediaLibrary(query: MediaLibraryQuery): Promise<Medi
 
   if (query.kind) {
     where.kind = query.kind;
+  }
+
+  if (query.publicOnly) {
+    where.isPublic = true;
   }
 
   if (query.search && query.search.trim().length > 0) {

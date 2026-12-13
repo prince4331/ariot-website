@@ -34,6 +34,8 @@ export interface AdminBlogPostEditorDto {
   updatedAt: string;
   authorName: string | null;
   canEdit: boolean;
+  canReadMedia: boolean;
+  canUploadMedia: boolean;
 }
 
 export interface AdminBlogEditorPayload {
@@ -54,12 +56,16 @@ function resolveMediaUrl(
 export interface AdminBlogEditorCategories {
   categories: Array<{ id: string; name: string; slug: string; isPublished: boolean }>;
   canWrite: boolean;
+  canReadMedia: boolean;
+  canUploadMedia: boolean;
 }
 
 /** Pure category + permission loader used by the "New post" page. */
 export async function getBlogEditorCategories(): Promise<AdminBlogEditorCategories> {
   const ctx = await requirePermission(PERMISSIONS.blog.read);
   const canWrite = hasPermission(ctx.permissions, PERMISSIONS.blog.write);
+  const canReadMedia = hasPermission(ctx.permissions, PERMISSIONS.media.read);
+  const canUploadMedia = hasPermission(ctx.permissions, PERMISSIONS.media.write);
 
   const categories = await prisma.blogCategory.findMany({
     where: { deletedAt: null },
@@ -67,14 +73,14 @@ export async function getBlogEditorCategories(): Promise<AdminBlogEditorCategori
     orderBy: [{ order: 'asc' }, { name: 'asc' }],
   });
 
-  return { categories, canWrite };
+  return { categories, canWrite, canReadMedia, canUploadMedia };
 }
 
-export async function getBlogPostForEditor(
-  postId: string,
-): Promise<AdminBlogEditorPayload | null> {
+export async function getBlogPostForEditor(postId: string): Promise<AdminBlogEditorPayload | null> {
   const ctx = await requirePermission(PERMISSIONS.blog.read);
   const canEdit = hasPermission(ctx.permissions, PERMISSIONS.blog.write);
+  const canReadMedia = hasPermission(ctx.permissions, PERMISSIONS.media.read);
+  const canUploadMedia = hasPermission(ctx.permissions, PERMISSIONS.media.write);
 
   const post = await prisma.blogPost.findFirst({
     where: { id: postId, deletedAt: null },
@@ -136,6 +142,8 @@ export async function getBlogPostForEditor(
       updatedAt: post.updatedAt.toISOString(),
       authorName: post.author?.name ?? null,
       canEdit,
+      canReadMedia,
+      canUploadMedia,
     },
     categories,
   };

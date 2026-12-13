@@ -15,7 +15,11 @@ interface BlogEditorSidebarProps {
   mode: 'create' | 'edit';
   post?: AdminBlogPostEditorDto;
   form: BlogEditorFormState;
+  coverPreviewUrl: string | null;
   readOnly: boolean;
+  canReadMedia: boolean;
+  canUploadMedia: boolean;
+  isUploadingMedia: boolean;
   isPublished: boolean;
   isSaving: boolean;
   /** Save content while keeping the current publication state. */
@@ -23,29 +27,38 @@ interface BlogEditorSidebarProps {
   onPublish: () => void;
   onUnpublish: () => void;
   onArchive: () => void;
-  updateField: <K extends keyof BlogEditorFormState>(key: K, value: BlogEditorFormState[K]) => void;
+  onSelectCover: (mediaId: string | null, mediaUrl?: string | null) => void;
+  onCoverUploadingChange: (uploading: boolean) => void;
 }
 
 export function BlogEditorSidebar({
   mode,
   post,
   form,
+  coverPreviewUrl,
   readOnly,
+  canReadMedia,
+  canUploadMedia,
+  isUploadingMedia,
   isPublished,
   isSaving,
   onSave,
   onPublish,
   onUnpublish,
   onArchive,
-  updateField,
+  onSelectCover,
+  onCoverUploadingChange,
 }: BlogEditorSidebarProps) {
   return (
     <aside className="border-steel-800 bg-bg-elevated space-y-5 rounded-lg border p-4">
       <MediaPicker
         selectedId={form.coverImageId || null}
-        selectedUrl={post?.coverUrl ?? null}
-        onSelect={(id) => updateField('coverImageId', id ?? '')}
+        selectedUrl={coverPreviewUrl}
+        onSelect={onSelectCover}
+        onUploadingChange={onCoverUploadingChange}
         disabled={readOnly}
+        canReadMedia={canReadMedia}
+        canUploadMedia={canUploadMedia}
       />
 
       <div>
@@ -63,22 +76,29 @@ export function BlogEditorSidebar({
               type="button"
               disabled={isSaving}
               onClick={onSave}
-              className="border-steel-700 bg-bg-base text-steel-200 hover:border-cyan-400 inline-flex items-center justify-center gap-1.5 rounded-md border px-3 py-2 text-sm font-medium transition-colors duration-200 focus-visible:ring-2 focus-visible:ring-cyan-400 focus-visible:outline-none disabled:opacity-40"
+              className="border-steel-700 bg-bg-base text-steel-200 inline-flex items-center justify-center gap-1.5 rounded-md border px-3 py-2 text-sm font-medium transition-colors duration-200 hover:border-cyan-400 focus-visible:ring-2 focus-visible:ring-cyan-400 focus-visible:outline-none disabled:opacity-40"
             >
               <Save className="h-4 w-4" aria-hidden />
               Save changes
             </button>
           )}
           {!readOnly && !isPublished && (
-            <button
-              type="button"
-              disabled={isSaving}
-              onClick={onPublish}
-              className="bg-cyan-400 text-bg-base hover:bg-cyan-300 inline-flex items-center justify-center gap-1.5 rounded-md px-3 py-2 text-sm font-semibold transition-colors duration-200 focus-visible:ring-2 focus-visible:ring-cyan-400 focus-visible:outline-none disabled:opacity-40"
-            >
-              <Send className="h-4 w-4" aria-hidden />
-              Publish
-            </button>
+            <>
+              <button
+                type="button"
+                disabled={isSaving || isUploadingMedia}
+                onClick={onPublish}
+                className="text-bg-base inline-flex items-center justify-center gap-1.5 rounded-md bg-cyan-400 px-3 py-2 text-sm font-semibold transition-colors duration-200 hover:bg-cyan-300 focus-visible:ring-2 focus-visible:ring-cyan-400 focus-visible:outline-none disabled:opacity-40"
+              >
+                <Send className="h-4 w-4" aria-hidden />
+                Publish
+              </button>
+              {isUploadingMedia && (
+                <p className="text-steel-400 text-[11px]">
+                  Wait for image upload to finish before publishing.
+                </p>
+              )}
+            </>
           )}
           {!readOnly && isPublished && (
             <button
@@ -123,9 +143,7 @@ export function BlogEditorSidebar({
             </div>
             <div>
               <dt className="text-steel-500">Last updated</dt>
-              <dd className="text-steel-300">
-                {new Date(post.updatedAt).toLocaleString('en-US')}
-              </dd>
+              <dd className="text-steel-300">{new Date(post.updatedAt).toLocaleString('en-US')}</dd>
             </div>
             {isPublished && post.publishedAt && (
               <div>

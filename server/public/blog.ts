@@ -58,6 +58,8 @@ export interface PublicBlogPostListItem {
 export interface PublicBlogPostDetail extends PublicBlogPostListItem {
   body: string;
   authorName: string;
+  coverAltText: string | null;
+  coverCaption: string | null;
   seoTitle: string | null;
   seoDescription: string | null;
   ogImageUrl: string | null;
@@ -93,6 +95,7 @@ const detailSelect = {
   seoDescription: true,
   updatedAt: true,
   isLab: true,
+  coverImage: { select: { storageKey: true, cdnUrl: true, altText: true, caption: true } },
   ogImage: { select: { storageKey: true, cdnUrl: true } },
   author: { select: { name: true } },
 } as const;
@@ -207,6 +210,8 @@ async function readPublishedPostBySlug(
     ...toListItem(row),
     body: row.body,
     authorName: resolveAuthorName(row.author?.name),
+    coverAltText: row.coverImage?.altText ?? null,
+    coverCaption: row.coverImage?.caption ?? null,
     seoTitle: row.seoTitle,
     seoDescription: row.seoDescription,
     ogImageUrl: resolveMediaUrl(row.ogImage?.storageKey, row.ogImage?.cdnUrl),

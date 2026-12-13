@@ -2,6 +2,8 @@
 
 import { AlertCircle, CheckCircle, Loader2 } from 'lucide-react';
 import type { QueueState } from '@/lib/admin/product-save-queue';
+import type { AdminBlogPostEditorDto } from '@/server/admin/blog/get-blog-post';
+import type { BlogStatusValue } from '@/server/admin/blog/blog-schema';
 
 /**
  * Shared blog-editor primitives — L3 Minimal Marketing CMS.
@@ -96,4 +98,99 @@ export function normalizeSlugInput(raw: string): string {
     .replace(/[^a-z0-9-]/g, '')
     .replace(/-{2,}/g, '-')
     .replace(/^-|-$/g, '');
+}
+
+export type BlogEditorResult =
+  | { ok: true; updatedAt: string; id?: string }
+  | {
+      ok: false;
+      type: 'validation' | 'conflict' | 'duplicate' | 'forbidden' | 'error' | 'not_found';
+      message?: string;
+      fieldErrors?: Record<string, string[]>;
+    };
+
+export const BLOG_STATUS_LABEL: Record<
+  BlogStatusValue,
+  { label: string; variant: 'neutral' | 'warning' | 'success' | 'inactive' }
+> = {
+  DRAFT: { label: 'Draft', variant: 'neutral' },
+  SCHEDULED: { label: 'Scheduled', variant: 'warning' },
+  PUBLISHED: { label: 'Published', variant: 'success' },
+  ARCHIVED: { label: 'Archived', variant: 'inactive' },
+};
+
+export function emptyBlogForm(): BlogEditorFormState {
+  return {
+    title: '',
+    slug: '',
+    excerpt: '',
+    body: '',
+    categoryId: '',
+    tags: '',
+    coverImageId: '',
+    readingTimeMinutes: '',
+    seoTitle: '',
+    seoDescription: '',
+    isLab: false,
+  };
+}
+
+export function postToBlogForm(post: AdminBlogPostEditorDto): BlogEditorFormState {
+  return {
+    title: post.title,
+    slug: post.slug,
+    excerpt: post.excerpt ?? '',
+    body: post.body,
+    categoryId: post.categoryId,
+    tags: Array.isArray(post.tags) ? post.tags.join(', ') : '',
+    coverImageId: post.coverImageId ?? '',
+    readingTimeMinutes: post.readingTimeMinutes ? String(post.readingTimeMinutes) : '',
+    seoTitle: post.seoTitle ?? '',
+    seoDescription: post.seoDescription ?? '',
+    isLab: post.isLab,
+  };
+}
+
+export function blogFormToData(form: BlogEditorFormState, status: BlogStatusValue) {
+  const tags = form.tags
+    .split(',')
+    .map((t) => t.trim())
+    .filter(Boolean)
+    .slice(0, 20);
+  return {
+    title: form.title,
+    slug: form.slug,
+    excerpt: form.excerpt.trim() || null,
+    body: form.body,
+    categoryId: form.categoryId,
+    tags,
+    coverImageId: form.coverImageId.trim() || null,
+    ogImageId: null,
+    readingTimeMinutes: form.readingTimeMinutes ? Number(form.readingTimeMinutes) : undefined,
+    status,
+    seoTitle: form.seoTitle.trim() || null,
+    seoDescription: form.seoDescription.trim() || null,
+    isLab: form.isLab,
+  };
+}
+
+export function fieldErrorsOf(result: BlogEditorResult): Record<string, string[]> {
+  if ('fieldErrors' in result && result.fieldErrors) return result.fieldErrors;
+  return {};
+}
+
+export async function createBlogPostRequest(
+  form: BlogEditorFormState,
+  status: BlogStatusValue,
+): Promise<BlogEditorResult> {
+  try {
+    const res = await fetch('/api/admin/blog', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ data: blogFormToData(form, status) }),
+    });
+    return (await res.json()) as BlogEditorResult;
+  } catch {
+    return { ok: false, type: 'error', message: 'Could not reach the server.' };
+  }
 }
