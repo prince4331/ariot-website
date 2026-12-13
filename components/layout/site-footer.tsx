@@ -3,6 +3,7 @@ import Image from 'next/image';
 import { Button } from '@/components/ui/button';
 import { Container } from '@/components/ui/container';
 import { Separator } from '@/components/ui/separator';
+import { NewsletterForm } from '@/features/forms/newsletter-form';
 import { cn } from '@/lib/utils/cn';
 
 const PRODUCT_LINKS = [
@@ -96,6 +97,24 @@ export function SiteFooter() {
             </div>
           </div>
         </div>
+
+        <section
+          aria-labelledby="footer-newsletter-title"
+          className="border-steel-800 mt-10 grid gap-5 border-t pt-8 lg:grid-cols-2 lg:items-center"
+        >
+          <div>
+            <h2
+              id="footer-newsletter-title"
+              className="font-display text-steel-100 text-xl font-semibold"
+            >
+              Stay connected with ARIOT.
+            </h2>
+            <p className="text-steel-300 mt-2 max-w-md text-sm">
+              Get updates on robotics, IoT, new products and engineering innovations.
+            </p>
+          </div>
+          <NewsletterForm source="footer" variant="inline" className="w-full max-w-lg lg:ml-auto" />
+        </section>
 
         {/* Link columns */}
         <div className="mt-14 grid grid-cols-2 gap-x-6 gap-y-10 md:grid-cols-3">

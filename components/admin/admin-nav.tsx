@@ -43,6 +43,7 @@ export interface AdminNavLeaf {
   permission?: string;
   /** Item is planned but the route does not exist yet. */
   soon?: boolean;
+  superAdminOnly?: boolean;
 }
 
 export type AdminNavEntry =
@@ -135,6 +136,7 @@ export const adminNav: ReadonlyArray<AdminNavEntry> = [
         href: '/admin/blog',
         permission: 'blog.read',
       },
+      { label: 'Subscribers', href: '/admin/subscribers', superAdminOnly: true },
       { label: 'Media', href: '/admin/media', soon: true, permission: 'media.write' },
     ],
   },

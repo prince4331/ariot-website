@@ -16,7 +16,6 @@ import { AdminNotificationsPanel, type AdminNotification } from './admin-notific
 // ── Constants ─────────────────────────────────────────────────────────────────
 
 const DENSITY_KEY = 'ariot-admin-density';
-/** Pending Phase 3 event feed — replace with server-action-sourced array. */
 const EMPTY_NOTIFICATIONS: ReadonlyArray<AdminNotification> = [];
 const NOTIF_UNREAD = EMPTY_NOTIFICATIONS.filter((n) => !n.read).length;
 
@@ -146,7 +145,11 @@ export function AdminShell({ user, environment, children }: AdminShellProps) {
             </svg>
           </button>
         </div>
-        <AdminNavRail pathname={pathname} onNavigate={() => setNavOpen(false)} />
+        <AdminNavRail
+          pathname={pathname}
+          isSuperAdmin={user.roles.includes('SUPER_ADMIN')}
+          onNavigate={() => setNavOpen(false)}
+        />
       </aside>
 
       {/* Content column */}
