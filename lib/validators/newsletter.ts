@@ -6,7 +6,7 @@ import { emailSchema, optionalText } from './common';
  * and the blog newsletter CTA. The `source` field is informational only
  * (where the subscribe happened) and never trusted for routing logic.
  */
-export const newsletterSchema = z.object({
+export const newsletterSchema = z.strictObject({
   email: emailSchema,
   source: optionalText(60),
 });

@@ -14,7 +14,7 @@ import { useFormSubmit } from './use-form-submit';
 
 interface NewsletterFormProps {
   /** Where this form lives, e.g. 'footer' or 'blog'. Sent to the API
-   *  for analytics-only context. */
+   *  for subscription source metadata. */
   source: string;
   /** Visual flavor — `footer` is denser, `inline` widens for blog CTAs. */
   variant?: 'footer' | 'inline';
@@ -102,14 +102,14 @@ export function NewsletterForm({ source, variant = 'inline', className }: Newsle
 
       <FormStatusBanner
         status={status}
-        successTitle="You're on the list."
-        successMessage="We'll send a quiet, well-edited update when there's something engineered worth reading."
+        successTitle="Subscription request received."
+        successMessage="Thanks for your interest in ARIOT engineering updates."
         errorMessage={errorMessage}
       />
 
       {status === 'idle' || status === 'submitting' ? (
         <p className="text-steel-400 text-xs">
-          One email when notes ship — unsubscribe whenever you want.
+          Subscribe to future engineering updates. No email is sent at sign-up.
         </p>
       ) : null}
     </form>
