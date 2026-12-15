@@ -29,6 +29,8 @@ export interface AdminUser {
   name: string;
   email: string;
   roles: RoleKey[];
+  /** Server-resolved permissions for gated-nav filtering only (not a boundary). */
+  permissions?: readonly string[];
 }
 
 interface AdminShellProps {
@@ -38,20 +40,9 @@ interface AdminShellProps {
 }
 
 /**
- * AdminShell — admin application chrome — Steps 2.3.1 / 2.3.3.
- *
- * Client component: owns interactive chrome (mobile drawer, popovers, density).
- * Authorization is enforced server-side in `app/(admin)/layout.tsx`.
- *
- * Step 2.3.3 additions:
- *   - `.theme-admin` class — explicit dark admin theme boundary. Prevents
- *     accidental adoption of the public `.theme-light` overrides.
- *   - `data-density` attribute — drives CSS custom properties
- *     (`--adm-row-py`, `--adm-leaf-py`, `--adm-gutter`, `--adm-content-py`)
- *     for comfortable / compact density modes via `.theme-admin[data-density=...]`
- *     rules in globals.css.
- *   - Density state persisted to `localStorage` (key: `ariot-admin-density`).
- *   - `AdminDensityToggle` surfaced in the profile menu.
+ * AdminShell chrome (Steps 2.3.1/2.3.3): client interactive shell; server
+ * authorization in `app/(admin)/layout.tsx`. `.theme-admin` + `data-density`
+ * drive density CSS variables; density persists in localStorage.
  */
 export function AdminShell({ user, environment, children }: AdminShellProps) {
   const pathname = usePathname();
@@ -148,6 +139,7 @@ export function AdminShell({ user, environment, children }: AdminShellProps) {
         <AdminNavRail
           pathname={pathname}
           isSuperAdmin={user.roles.includes('SUPER_ADMIN')}
+          permissions={user.permissions ?? []}
           onNavigate={() => setNavOpen(false)}
         />
       </aside>
@@ -259,7 +251,11 @@ export function AdminShell({ user, environment, children }: AdminShellProps) {
                     </div>
                   </div>
                   <AdminDensityToggle value={density} onChange={handleDensityChange} />
-                  <form action={adminSignOut} className="border-steel-800 border-t">
+                  <form
+                    action={adminSignOut}
+                    data-cms-sign-out="true"
+                    className="border-steel-800 border-t"
+                  >
                     <button
                       type="submit"
                       className="text-steel-200 hover:bg-bg-elevated hover:text-steel-100 flex w-full items-center gap-2 px-4 py-2.5 text-left text-sm focus-visible:ring-2 focus-visible:ring-cyan-400 focus-visible:outline-none"

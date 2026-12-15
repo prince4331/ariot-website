@@ -7,6 +7,7 @@
 // §6  Blog / Lab        : BlogCategory, BlogPost, Newsletter
 // §7  Media             : MediaAsset, AiPrompt
 // §8  Operations        : AuditLog, SystemSetting
+// §9  Content Pages     : ContentPage, ContentPageRevision
 //
 // Conventions:
 //   - IDs: cuid() generated (Prisma built-in)
@@ -114,6 +115,12 @@ enum AiTool {
   OTHER
 }
 
+enum ContentPageStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+
 // ====================================================================
 // §1 — IDENTITY & ACCESS
 // ====================================================================
@@ -137,14 +144,16 @@ model User {
   updatedAt         DateTime   @updatedAt
   deletedAt         DateTime?
 
-  sessions  Session[]
-  userRoles UserRole[]
-  accounts  Account[]
-  blogPosts BlogPost[]      @relation("BlogPostAuthor")
-  media     MediaAsset[]    @relation("MediaAssetUploader")
-  aiPrompts AiPrompt[]      @relation("AiPromptCreator")
-  auditLogs AuditLog[]      @relation("AuditLogActor")
-  settings  SystemSetting[] @relation("SystemSettingUpdater")
+  sessions         Session[]
+  userRoles        UserRole[]
+  accounts         Account[]
+  blogPosts        BlogPost[]            @relation("BlogPostAuthor")
+  media            MediaAsset[]          @relation("MediaAssetUploader")
+  aiPrompts        AiPrompt[]            @relation("AiPromptCreator")
+  auditLogs        AuditLog[]            @relation("AuditLogActor")
+  settings         SystemSetting[]       @relation("SystemSettingUpdater")
+  contentPages     ContentPage[]         @relation("ContentPageUpdater")
+  contentRevisions ContentPageRevision[] @relation("ContentPageRevisionPublisher")
 
   @@index([email])
   @@index([status])
@@ -635,4 +644,53 @@ model SystemSetting {
   updater User? @relation("SystemSettingUpdater", fields: [updatedBy], references: [id], onDelete: SetNull)
 
   @@index([updatedBy])
+}
+
+// ====================================================================
+// §9 — CONTENT PAGES
+// ====================================================================
+
+/// Admin-editable marketing page document. `key` is the stable page identity
+/// (e.g. `robotics`). Both JSON snapshots are validated by the CMS01 content
+/// schemas before they are stored. Deliberately independent of Product and
+/// MediaAsset so page content can evolve without catalog coupling.
+model ContentPage {
+  id               String            @id @default(cuid())
+  key              String            @unique
+  schemaVersion    Int               @default(1)
+  status           ContentPageStatus @default(DRAFT)
+  draftContent     Json
+  publishedContent Json?
+  publishedAt      DateTime?
+  createdAt        DateTime          @default(now())
+  updatedAt        DateTime          @updatedAt
+  updatedBy        String?
+
+  revisions ContentPageRevision[]
+
+  updater User? @relation("ContentPageUpdater", fields: [updatedBy], references: [id], onDelete: SetNull)
+
+  @@index([status])
+  @@index([publishedAt])
+  @@index([updatedBy])
+}
+
+/// Immutable historical snapshot written on each successful publish.
+/// Revision numbers are allocated transactionally by a later service task;
+/// this model only stores the resulting snapshot. No publishing logic here.
+model ContentPageRevision {
+  id          String   @id @default(cuid())
+  pageId      String
+  revision    Int
+  content     Json
+  publishedAt DateTime @default(now())
+  publishedBy String?
+
+  page      ContentPage @relation(fields: [pageId], references: [id], onDelete: Restrict)
+  publisher User?       @relation("ContentPageRevisionPublisher", fields: [publishedBy], references: [id], onDelete: SetNull)
+
+  @@unique([pageId, revision])
+  @@index([pageId])
+  @@index([publishedAt])
+  @@index([publishedBy])
 }

@@ -26,63 +26,21 @@ import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import pg from 'pg';
 import { utcPoolConfig } from '../server/db-timezone.ts';
+import {
+  ROLE_PERMISSION_SETS as CANONICAL_ROLE_PERMISSION_SETS,
+  WILDCARD_EXPANSION,
+} from '../server/auth/permission-catalog.ts';
 
 const { Pool } = pg;
 
-// ── Approved permission mappings (mirrors permission-catalog.ts) ──────────────
+// ── Approved permission mappings (sourced from the canonical catalog) ─────────
 
+// No mirrored role lists here: the catalog is the single source of truth so
+// this CLI cannot silently drift from seed data or server-side RBAC.
 const ROLE_PERMISSION_SETS: Record<string, readonly string[]> = {
-  SUPER_ADMIN: ['*'],
-  CONTENT_ADMIN: [
-    'blog.read',
-    'blog.write',
-    'categories.read',
-    'categories.write',
-    'inventory.read',
-    'media.read',
-    'media.write',
-    'products.read',
-    'products.write',
-    'support_article.read',
-    'support_article.write',
-  ],
-  SUPPORT_ADMIN: [
-    'customer.read',
-    'media.read',
-    'media.write',
-    'order.read',
-    'products.read',
-    'support_article.read',
-    'support_article.write',
-    'ticket.read',
-    'ticket.reply',
-  ],
-  SALES_ADMIN: [
-    'analytics.sales.read',
-    'customer.read',
-    'customer.write',
-    'inventory.read',
-    'order.read',
-    'order.refund',
-    'order.transition',
-    'products.read',
-    'quote.read',
-    'quote.respond',
-    'ticket.read',
-  ],
+  ...CANONICAL_ROLE_PERMISSION_SETS,
 };
-
-const KNOWN_WILDCARDS = new Set([
-  'products.*',
-  'categories.*',
-  'blog.*',
-  'media.*',
-  'support_articles.*',
-  'tickets.*',
-  'customers.*',
-  'quotes.*',
-  'orders.*',
-]);
+const KNOWN_WILDCARDS = new Set(Object.keys(WILDCARD_EXPANSION));
 
 // ── Inline .env loader ───────────────────────────────────────────────────────
 

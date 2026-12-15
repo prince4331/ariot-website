@@ -41,6 +41,13 @@ export interface AdminNavLeaf {
    * NOT a security boundary.
    */
   permission?: string;
+  /**
+   * When set, the leaf is HIDDEN unless the caller holds this permission
+   * (global `*` also satisfies it). Visibility only — never replaces the
+   * server-side authorization check on the target page. Leaves without this
+   * flag keep the existing always-visible behaviour.
+   */
+  hideWithoutPermission?: string;
   /** Item is planned but the route does not exist yet. */
   soon?: boolean;
   superAdminOnly?: boolean;
@@ -130,6 +137,13 @@ export const adminNav: ReadonlyArray<AdminNavEntry> = [
     label: 'Content',
     icon: FileText,
     items: [
+      // Website Content enabled — CMS04-A; visible only with content.read
+      {
+        label: 'Website Content',
+        href: '/admin/content',
+        permission: 'content.read',
+        hideWithoutPermission: 'content.read',
+      },
       // Blog & Updates enabled — L3 Minimal Marketing CMS
       {
         label: 'Blog & Updates',
@@ -165,6 +179,8 @@ export const adminNav: ReadonlyArray<AdminNavEntry> = [
 ] as const;
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
+// Permission-aware visibility filtering lives in ./admin-nav-visibility.ts
+// (pure .ts, unit-testable without a JSX loader).
 
 /**
  * True when `pathname` corresponds to the given `href`.

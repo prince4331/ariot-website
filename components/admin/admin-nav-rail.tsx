@@ -5,12 +5,20 @@ import Link from 'next/link';
 import { ChevronDown } from 'lucide-react';
 import { cn } from '@/lib/utils/cn';
 import { adminNav, isLeafActive } from './admin-nav';
+import { visibleAdminNav } from './admin-nav-visibility';
 
 interface AdminNavRailProps {
   /** Current pathname — passed from the AdminShell to avoid a second
    *  usePathname() subscription in this component. */
   pathname: string;
   isSuperAdmin?: boolean;
+  /**
+   * Server-resolved permission keys for visibility filtering of leaves that
+   * declare `hideWithoutPermission` (e.g. Website Content needs
+   * `content.read`). Visibility only — pages still enforce authorization
+   * server-side. Defaults to none (fail-closed for gated leaves).
+   */
+  permissions?: readonly string[];
   /**
    * Optional callback fired when the user activates an enabled nav link.
    * Used by the mobile admin drawer to close itself on navigation.
@@ -36,11 +44,17 @@ interface AdminNavRailProps {
  * Collapse state is in-session only (resets on full page reload).
  * All groups default to expanded so the full structure is visible on first use.
  */
-export function AdminNavRail({ pathname, onNavigate, isSuperAdmin = false }: AdminNavRailProps) {
+export function AdminNavRail({
+  pathname,
+  permissions = [],
+  isSuperAdmin = false,
+  onNavigate,
+}: AdminNavRailProps) {
+  const entries = visibleAdminNav(adminNav, permissions);
   // Collapse state keyed by group label.  Default all groups open.
   const [openGroups, setOpenGroups] = useState<Record<string, boolean>>(() => {
     const initial: Record<string, boolean> = {};
-    for (const entry of adminNav) {
+    for (const entry of entries) {
       if (entry.kind === 'group') initial[entry.label] = true;
     }
     return initial;
@@ -50,7 +64,7 @@ export function AdminNavRail({ pathname, onNavigate, isSuperAdmin = false }: Adm
 
   return (
     <nav className="flex flex-1 flex-col overflow-y-auto p-3" aria-label="Admin navigation">
-      {adminNav.map((entry, index) => {
+      {entries.map((entry, index) => {
         /* ── Single top-level link (Overview) ── */
         if (entry.kind === 'link') {
           const active = pathname === entry.href;
@@ -76,7 +90,7 @@ export function AdminNavRail({ pathname, onNavigate, isSuperAdmin = false }: Adm
                 {entry.label}
               </Link>
               {/* Thin separator between the Overview link and the first group */}
-              {index === 0 && adminNav.length > 1 && (
+              {index === 0 && entries.length > 1 && (
                 <div aria-hidden className="border-steel-800 my-2 border-t" />
               )}
             </div>

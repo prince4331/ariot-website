@@ -65,6 +65,12 @@ export function publicBlogPostTag(slug: unknown): string {
   return `public-blog:${typeof slug === 'string' ? slug : ''}`;
 }
 
+export const PUBLIC_CONTENT_TAG = 'public-content';
+
+export function publicContentPageTag(key: unknown): string {
+  return `public-content:${typeof key === 'string' ? key : ''}`;
+}
+
 /**
  * Build a tagged, cached read.
  *

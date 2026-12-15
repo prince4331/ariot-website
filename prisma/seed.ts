@@ -1,6 +1,7 @@
 import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
+import { ROLE_PERMISSION_SETS } from '../server/auth/permission-catalog.ts';
 
 type JsonValue =
   | string
@@ -43,59 +44,32 @@ interface BlogSeed {
 
 const root = process.cwd();
 
+// Role permissions come from the canonical catalog so the seed cannot drift
+// from the RBAC matrix used by the server and the reconciliation CLI.
 const roles = [
-  { id: 'role_super_admin', key: 'SUPER_ADMIN', name: 'Super admin', permissions: ['*'] },
+  {
+    id: 'role_super_admin',
+    key: 'SUPER_ADMIN',
+    name: 'Super admin',
+    permissions: ROLE_PERMISSION_SETS.SUPER_ADMIN,
+  },
   {
     id: 'role_content_admin',
     key: 'CONTENT_ADMIN',
     name: 'Content admin',
-    permissions: [
-      'blog.read',
-      'blog.write',
-      'categories.read',
-      'categories.write',
-      'media.read',
-      'media.write',
-      'products.read',
-      'products.write',
-      'inventory.read',
-      'support_article.read',
-      'support_article.write',
-    ],
+    permissions: ROLE_PERMISSION_SETS.CONTENT_ADMIN,
   },
   {
     id: 'role_support_admin',
     key: 'SUPPORT_ADMIN',
     name: 'Support admin',
-    permissions: [
-      'customer.read',
-      'media.read',
-      'media.write',
-      'order.read',
-      'products.read',
-      'support_article.read',
-      'support_article.write',
-      'ticket.read',
-      'ticket.reply',
-    ],
+    permissions: ROLE_PERMISSION_SETS.SUPPORT_ADMIN,
   },
   {
     id: 'role_sales_admin',
     key: 'SALES_ADMIN',
     name: 'Sales admin',
-    permissions: [
-      'analytics.sales.read',
-      'customer.read',
-      'customer.write',
-      'order.read',
-      'order.refund',
-      'order.transition',
-      'products.read',
-      'inventory.read',
-      'quote.read',
-      'quote.respond',
-      'ticket.read',
-    ],
+    permissions: ROLE_PERMISSION_SETS.SALES_ADMIN,
   },
 ] as const;
 

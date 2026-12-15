@@ -56,6 +56,7 @@ export default async function AdminLayout({ children }: Readonly<{ children: Rea
         name: user?.name ?? ctx.email,
         email: ctx.email,
         roles: ctx.roles,
+        permissions: ctx.permissions,
       }}
       environment={env.NODE_ENV}
     >

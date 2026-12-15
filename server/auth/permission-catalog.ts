@@ -34,6 +34,11 @@ export const PERMISSIONS = {
     read: 'blog.read',
     write: 'blog.write',
   },
+  content: {
+    read: 'content.read',
+    write: 'content.write',
+    publish: 'content.publish',
+  },
   media: {
     read: 'media.read',
     write: 'media.write',
@@ -83,6 +88,18 @@ export const PERMISSIONS = {
 /** The global wildcard — ONLY for SUPER_ADMIN. */
 export const GLOBAL_WILDCARD = '*' as const;
 
+/**
+ * Content CMS authorization contract (CMS03-A).
+ *
+ * - `content.read` — view the content page list and editor.
+ * - `content.write` — create and edit drafts.
+ * - `content.publish` — REQUIRED for BOTH publish and unpublish actions. It is
+ *   deliberately separate from `content.write` and is NOT granted to
+ *   CONTENT_ADMIN by default; publishing must be an explicit additional grant.
+ *
+ * There is no `content.*` namespace wildcard — see D-060.
+ */
+
 // ── Permission type ──────────────────────────────────────────────────────────
 
 /** Union of all known explicit permission strings. */
@@ -111,6 +128,8 @@ export type Permission = PermissionValues<typeof PERMISSIONS>;
  * - A role with `.write` must ALSO have `.read` for the same module.
  * - No namespace wildcards permitted.
  * - Sorted alphabetically for deterministic comparison.
+ * - `content.publish` is required for publish and unpublish and is not implied
+ *   by `content.write`; CONTENT_ADMIN has read + write only (see contract above).
  */
 export const ROLE_PERMISSION_SETS = {
   SUPER_ADMIN: [GLOBAL_WILDCARD],
@@ -119,6 +138,8 @@ export const ROLE_PERMISSION_SETS = {
     PERMISSIONS.blog.write,
     PERMISSIONS.categories.read,
     PERMISSIONS.categories.write,
+    PERMISSIONS.content.read,
+    PERMISSIONS.content.write,
     PERMISSIONS.inventory.read,
     PERMISSIONS.media.read,
     PERMISSIONS.media.write,
